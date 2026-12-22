@@ -14,10 +14,10 @@ The build runs the test suite and verifies an ad-hoc signature. The app is not n
 
 ## Validation and maintenance
 
-582 tests passed locally, including synthetic Apply/Restore round trips. One standalone user confirmed startup, patch application and improved FPS. No controlled benchmark or live Restore verification has been performed.
+582 tests passed locally, including synthetic Apply/Restore round trips. One standalone macOS user confirmed application startup, successful Apply and Restore on a real game installation, and improved FPS. No controlled performance benchmark has been performed.
 
 Keep the ARM64 C++ codec at -O0. Apple Clang 21 at -O2 produced divergent index bytes. At -O0 the decoder matched x86_64 across 3,683 chunks from the index and six bundles. After compiler or codec updates, compare both builds with `./macos/compare_codecs.sh --all-bundles` on Apple Silicon with Rosetta.
 
-CI tests synthetic data only. Successful branch builds retain the app, corresponding source and SHA-256 checksums for 14 days. Review upstream changes before merging them into macos-arm64.
+CI is configured to test synthetic data only. See the [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) for current build status. Successful branch builds retain the app, corresponding source and SHA-256 checksums for 14 days. Review upstream changes before merging them into macos-arm64.
 
 The backup stores rollback metadata, not a full archive. Game updates can invalidate it. Modifying game data without prior written permission risks account closure under [GGG terms, section 7](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
