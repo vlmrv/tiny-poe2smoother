@@ -1,3 +1,9 @@
+# Apple Silicon fork
+
+Unofficial native macOS port of [kengzzzz/tiny-poe2smoother](https://github.com/kengzzzz/tiny-poe2smoother). See [macOS build instructions, test coverage and account risks](macos/README.md). The Windows and Linux instructions below are from upstream.
+
+---
+
 # tiny-poe2smoother
 
 A desktop app that turns down visual and sound effects in Path of Exile 2. It cuts visual clutter and may improve performance. It only edits local game files, and **Restore** puts them back.

@@ -25,3 +25,7 @@ marked with "tiny-poe2smoother" comments.
 Note: this code was already statically linked into release binaries of
 this project via the poe_bundle crate; vendoring it here only makes the
 provenance visible in-repo.
+
+macOS port: stdafx.h selects sse2neon for AArch64; build.rs selects
+Apple libc++, disables LLVM auto-vectorization on macOS, and uses -O0
+on macOS arm64 because an actual GGPK index diverged at -O2.

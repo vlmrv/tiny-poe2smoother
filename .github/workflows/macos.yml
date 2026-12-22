@@ -1,0 +1,42 @@
+name: macOS ARM64
+on:
+  push:
+    branches: [macos-arm64]
+  pull_request:
+    branches: [macos-arm64]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust
+        run: |
+          test "$(uname -m)" = arm64
+          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+      - name: Test and build
+        run: ./macos/build_app.sh
+      - name: Verify packaged app
+        run: |
+          cd build
+          app="Tiny PoE2 Smoother.app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/tiny-poe2smoother"
+          ditto -c -k --keepParent "$app" macos-arm64.zip
+          ditto -x -k macos-arm64.zip verify
+          codesign --verify --strict "verify/$app"
+          git -C .. archive --format=zip --prefix=source/ HEAD > source.zip
+          shasum -a 256 macos-arm64.zip source.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: tiny-poe2smoother-arm64-${{ github.sha }}
+          retention-days: 14
+          path: |
+            build/macos-arm64.zip
+            build/source.zip
+            build/SHA256SUMS
