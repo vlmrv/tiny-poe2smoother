@@ -15,35 +15,43 @@ Reduce visual clutter, adjust effects and potentially improve FPS. The app modif
 | Platform / client | Status |
 | --- | --- |
 | Apple Silicon (ARM64) | Native build and launch verified |
-| Native standalone macOS client (official DMG) | Tested with Apply and Restore |
+| Native standalone macOS client (official DMG) | Tested with Apply and Restore; PoE 2 1.0.1 launch and Apply verified by the fork maintainer |
 | macOS 13+ (Ventura or later) | Deployment target only; compatibility across all macOS versions is unverified |
 | Intel Mac | Not validated |
 | Steam, Wine, CrossOver and Whisky installations | Experimental discovery; not validated end to end |
 
-This port is based on upstream v0.11.0 and is currently experimental. One Apple Silicon user confirmed that the application launches, Apply and Restore work on the real native game installation, and FPS improved. Performance gains vary with hardware, settings and game updates.
+This port is based on upstream v0.11.0 and is currently experimental. One Apple Silicon user confirmed that the application launches, Apply and Restore work on the real native game installation, and FPS improved. The fork maintainer also confirmed that the existing app launches and applies patches successfully after updating PoE 2 to version 1.0.1. Performance gains vary with hardware, settings and game updates.
 
 > [!WARNING]
 > This is an unofficial tool. Section 7.2 of the [Path of Exile Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) restricts modifications to the game client or its data without prior written approval from Grinding Gear Games, outside permitted normal gameplay. Unauthorized use may put your account at risk. Use only with the publisher's authorization.
 
 ## Download and install
 
-**Availability (2026-12-23):** the standalone ARM64 app was successfully built and packaged locally. No GitHub release or downloadable CI artifact has been published yet. The [first two workflow runs](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) failed to acquire hosted macOS runners before compilation started. Until a successful artifact is available, use the [source build instructions](#build-from-source).
+### Prebuilt application (macOS ARM64)
 
-Once a successful build is available:
+Download the latest macOS prerelease from [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases).
 
-1. Sign in to GitHub and open [macOS ARM64 builds](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml).
-2. Select a successful run on the `macos-arm64` branch and download its artifact.
-3. Extract the artifact to find `macos-arm64.zip`, `source.zip` and `SHA256SUMS`. Verify their checksums from the extracted directory:
+1. Download `tiny-poe2smoother-macos-arm64.zip` from the release's Assets section. The release also includes matching source and SHA-256 checksums.
+2. Optionally verify the downloaded application and source archives with `shasum -a 256 -c SHA256SUMS` from a directory containing all three files.
+3. Unzip the application archive and move **Tiny PoE2 Smoother.app** to Applications.
+4. Double-click the app in Finder. macOS may block the first launch because the app is ad-hoc signed and has not been notarized by Apple.
 
-   ```sh
-   shasum -a 256 -c SHA256SUMS
-   ```
+### First launch on macOS
 
-4. Extract `macos-arm64.zip` and move **Tiny PoE2 Smoother.app** to Applications. It can then be launched from Finder, Spotlight or the Dock without Rust, Cargo, Rosetta or a terminal.
+The package has no Developer ID signature or Apple notarization. If Gatekeeper blocks the app as coming from an unidentified developer, only proceed if you trust the download and have verified its integrity. Follow [Apple's instructions](https://support.apple.com/en-us/102445):
 
-CI artifacts are configured to expire after 14 days.
+1. Attempt to open Tiny PoE2 Smoother once, then dismiss the warning.
+2. Open **System Settings → Privacy & Security** and scroll to the Security section.
+3. Find the message about Tiny PoE2 Smoother and choose **Open Anyway**, if available.
+4. Review the prompt, confirm you want to open the app, and authenticate if requested.
 
-The app has an ad-hoc code signature. It has no Developer ID signature or [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), so Gatekeeper may reject downloaded builds. Prefer building locally if this occurs. A valid ad-hoc signature and matching checksums do not establish publisher identity or guarantee safety.
+This creates an exception for this application. Keep Gatekeeper enabled. If macOS reports malware or a damaged app, do not override that warning. Download a fresh copy or build from source. A valid ad-hoc signature and matching checksums do not establish publisher identity or guarantee safety.
+
+After the first launch, the app can be opened from Finder, Spotlight or the Dock without Rust, Cargo, Rosetta or a terminal.
+
+### Automated builds
+
+The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) is configured to run tests, build and package the app, and upload artifacts with 14-day retention. Hosted macOS runner capacity prevented the first three runs from starting compilation. The prerelease is a locally built package, independently of CI. Check the workflow for current status.
 
 ## Usage
 
@@ -124,7 +132,7 @@ If the game fails to launch or a patch fails:
 
 - On 2026-12-22, all 582 local tests passed (430 library and 152 GUI tests), including synthetic Apply/Restore round trips. The standalone release app was packaged and its signature verified.
 - Read-only parsing of the native client's actual GGPK bundle index was verified (5,027,170 indexed paths at the time). Cross-architecture codec comparison matched across 3,683 sampled chunks.
-- Apply and Restore were both confirmed by a user on a real standalone macOS installation.
+- Apply and Restore were both confirmed by a user on a real standalone macOS installation. The fork maintainer subsequently confirmed launch and Apply after the PoE 2 1.0.1 update. Restore on 1.0.1 was not separately reported.
 - [GitHub Actions](.github/workflows/macos.yml) is configured to test and package ARM64 builds. The badge above reflects the latest CI status. CI does not modify or test a live game installation.
 
 ## Upstream and credits
@@ -133,4 +141,4 @@ This is an independent fork. For Windows and Linux releases, visit the [original
 
 Original project by [kengzzzz](https://github.com/kengzzzz). The GUI uses [Inter](https://github.com/rsms/inter) and an icon from [Noto Emoji](https://github.com/googlefonts/noto-emoji) under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). Oodle-compatible compression and decompression comes from [Powzix's ooz](https://github.com/powzix/ooz) (GPL-3); see [codec attribution](vendor/ooz/ATTRIBUTION).
 
-The port also vendors [sse2neon](vendor/sse2neon/ATTRIBUTION) v1.8.0 to translate x86 SIMD intrinsics to ARM NEON, under its [MIT license](vendor/sse2neon/LICENSE). See the original project's [MIT license](LICENSE) and the applicable third-party licenses, including the GPL-3 ooz component.
+The port also vendors [sse2neon](vendor/sse2neon/ATTRIBUTION) v1.8.0 to translate x86 SIMD intrinsics to ARM NEON, under its [MIT license](vendor/sse2neon/LICENSE). See the original project's [MIT license](LICENSE) and the applicable third-party licenses, including [the GPL-3.0-or-later ooz component](vendor/ooz/COPYING) statically linked into the executable. The combined binary is distributed under GPL-3.0-or-later, with original MIT and third-party license notices preserved. Corresponding project source and build scripts are provided with the release.

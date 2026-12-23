@@ -31,7 +31,7 @@ Local results from 2026-12-22:
 - 430 library tests and 152 GUI tests passed, including synthetic Apply/Restore round trips.
 - The native client's GGPK index parsed successfully with 5,027,170 indexed paths.
 - The ARM64 release executable, app bundle and ad-hoc signature were verified. The packaged ZIP was also extracted and signature-checked.
-- One Apple Silicon user confirmed app startup, successful Apply and Restore on a real standalone installation, and improved FPS. No controlled FPS benchmark was performed.
+- One Apple Silicon user confirmed app startup, successful Apply and Restore on a real standalone installation, and improved FPS. The fork maintainer subsequently confirmed that the same build launches and applies patches after the 1.0.1 game update. Restore on 1.0.1 was not separately reported. No controlled FPS benchmark was performed.
 - Windows, Linux, Intel Mac GUI and Wine/Steam installations have not been validated for this port.
 
 The local environment emitted nonfatal Rust debug-stripping warnings. The icon packaging step used its Python fallback when `iconutil` failed. The app was produced and signature verification succeeded.
@@ -50,7 +50,7 @@ This compares all chunks in the index and the selected sample bundles. It reads 
 
 ## CI and maintenance
 
-The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) uses a hosted `macos-15` ARM64 runner and runs tests on synthetic data. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. As of 2026-12-23, two attempts failed to acquire a hosted runner and no compilation step started. No prebuilt artifact has been published on GitHub yet. Check the workflow page for the latest status.
+The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) uses a hosted `macos-15` ARM64 runner and runs tests on synthetic data. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. The first three attempts failed to acquire a hosted runner before compilation began. The locally built macOS prerelease is available through [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases); it is separate from CI artifacts. Check the workflow page for the latest status.
 
 Review upstream changes before merging them into `macos-arm64`. Before proposing upstream integration, verify that Windows and Linux builds remain functional and review the applicable third-party licensing requirements.
 
