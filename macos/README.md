@@ -1,23 +1,57 @@
-# Apple Silicon build
+# macOS developer notes
 
-This unofficial port targets the native standalone client installed from the official DMG. The app detects game data under `~/Library/Application Support/Path of Exile 2`. Steam and Wine discovery are experimental.
+This unofficial port targets the native standalone client installed from the official DMG. The app searches `~/Library/Application Support/Path of Exile 2`. Steam and Wine discovery are experimental. Refer to the [main README](../README.md) for installation, compatibility, user instructions and account risks.
 
 ## Build and verify
 
-Install Apple Command Line Tools and rustup. From the repository root run
+Install Xcode Command Line Tools, Git and rustup. On Apple Silicon, run from the repository root:
 
-    rustup toolchain install 1.99.1
-    ./macos/build_app.sh
-    open "build/Tiny PoE2 Smoother.app"
+```sh
+rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+./macos/build_app.sh
+codesign --verify --strict --verbose=2 "build/Tiny PoE2 Smoother.app"
+lipo -verify_arch arm64 "build/Tiny PoE2 Smoother.app/Contents/MacOS/tiny-poe2smoother"
+open "build/Tiny PoE2 Smoother.app"
+```
 
-The build runs the test suite and verifies an ad-hoc signature. The app is not notarized. With the game closed, run `target/release/macos-check` to parse the installed index read-only.
+The script runs locked tests, compiles a native release executable, creates a standalone .app bundle and verifies an ad-hoc signature. It targets macOS 13.0; compatibility with every macOS version at or above that target is unverified. It does not require a game installation or patch any game files. The app is neither Developer ID-signed nor Apple-notarized.
 
-## Validation and maintenance
+With the game, launcher and repair tool closed, check an installed game read-only:
 
-582 tests passed locally, including synthetic Apply/Restore round trips. One standalone macOS user confirmed application startup, successful Apply and Restore on a real game installation, and improved FPS. No controlled performance benchmark has been performed.
+```sh
+./target/release/macos-check
+# Optional explicit game data directory:
+./target/release/macos-check "$HOME/Library/Application Support/Path of Exile 2"
+```
 
-Keep the ARM64 C++ codec at -O0. Apple Clang 21 at -O2 produced divergent index bytes. At -O0 the decoder matched x86_64 across 3,683 chunks from the index and six bundles. After compiler or codec updates, compare both builds with `./macos/compare_codecs.sh --all-bundles` on Apple Silicon with Rosetta.
+## Validation
 
-CI is configured to test synthetic data only. See the [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) for current build status. Successful branch builds retain the app, corresponding source and SHA-256 checksums for 14 days. Review upstream changes before merging them into macos-arm64.
+Local results from 2026-12-22:
 
-The backup stores rollback metadata, not a full archive. Game updates can invalidate it. Modifying game data without prior written permission risks account closure under [GGG terms, section 7](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy).
+- 430 library tests and 152 GUI tests passed, including synthetic Apply/Restore round trips.
+- The native client's GGPK index parsed successfully with 5,027,170 indexed paths.
+- The ARM64 release executable, app bundle and ad-hoc signature were verified. The packaged ZIP was also extracted and signature-checked.
+- One Apple Silicon user confirmed app startup, successful Apply and Restore on a real standalone installation, and improved FPS. No controlled FPS benchmark was performed.
+- Windows, Linux, Intel Mac GUI and Wine/Steam installations have not been validated for this port.
+
+The local environment emitted nonfatal Rust debug-stripping warnings. The icon packaging step used its Python fallback when `iconutil` failed. The app was produced and signature verification succeeded.
+
+## Codec maintenance
+
+Keep the macOS ARM64 C++ codec at `-O0`, with vectorization and strict aliasing disabled and `OOZ_LTO=none`. Apple Clang 21 at `-O2` produced divergent index bytes; the corrected ARM64 decoder matched x86_64 across all 3,683 chunks of the selected index and six sample bundles.
+
+After compiler or codec updates, on Apple Silicon with Rosetta, Xcode Command Line Tools and Python 3, close the game and launcher and run:
+
+```sh
+./macos/compare_codecs.sh --all-bundles
+```
+
+This compares all chunks in the index and the selected sample bundles. It reads the archive without modifying it and checks its size and modification time. Use `--game-dir` for a non-default data directory. Rosetta is required for this cross-architecture verification only.
+
+## CI and maintenance
+
+The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) uses a hosted `macos-15` ARM64 runner and runs tests on synthetic data. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. As of 2026-12-23, two attempts failed to acquire a hosted runner and no compilation step started. No prebuilt artifact has been published on GitHub yet. Check the workflow page for the latest status.
+
+Review upstream changes before merging them into `macos-arm64`. Before proposing upstream integration, verify that Windows and Linux builds remain functional and review the applicable third-party licensing requirements.
+
+The backup contains rollback data rather than a complete game archive. Game updates can invalidate it. See the [main README](../README.md#backups-and-troubleshooting) for recovery guidance and the [GGG Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) for restrictions on modifying game data.
