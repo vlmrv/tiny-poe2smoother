@@ -1,90 +1,132 @@
-# tiny-poe2smoother for macOS
+# tiny-poe2smoother
 
-[![macOS ARM64](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml/badge.svg?branch=macos-arm64)](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml)
+A desktop tool for Path of Exile 2 that reduces visual clutter and sound effects, and may improve performance. It modifies local game data and provides **Restore** to undo supported changes.
 
-Unofficial native Apple Silicon (ARM64) port of [tiny-poe2smoother](https://github.com/kengzzzz/tiny-poe2smoother) for Path of Exile 2.
+## Download
 
-Reduce visual clutter, adjust effects and potentially improve FPS. The app modifies local game data and provides **Restore** to undo supported changes. No Windows compatibility layer is required for the native macOS game client.
+### macOS — Apple Silicon (beta)
 
-![tiny-poe2smoother interface (upstream demo)](assets/readme-demo.gif)
+**[Download Tiny PoE2 Smoother for macOS (ARM64)](https://github.com/vlmrv/tiny-poe2smoother/releases/download/macos-0.11.0-beta.1/tiny-poe2smoother-macos-arm64.zip)**
 
-*Interface preview from the original project.*
+[Release notes, source code and checksums](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.11.0-beta.1) · Based on v0.11.0
+
+This independent macOS preview is maintained in the [vlmrv fork](https://github.com/vlmrv/tiny-poe2smoother/tree/macos-arm64). Native Apple Silicon build; no Rosetta, Rust or terminal required to run the prebuilt app.
+
+> [!WARNING]
+> This is an unofficial tool. [Path of Exile Terms of Use, section 7.2](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) restricts modifications to the game client or its data without prior written approval from Grinding Gear Games, outside permitted normal gameplay. Unauthorized use may put your account at risk. Use only with the publisher's authorization.
+
+### Install on macOS
+
+1. Download and unzip the macOS archive.
+2. Move **Tiny PoE2 Smoother.app** into **Applications**.
+3. Open the app. If macOS blocks it because the developer cannot be verified, follow the first-launch instructions below.
+
+**First launch:** the beta is ad-hoc signed, not Developer ID-signed or notarized by Apple. Only proceed if you trust the download and have verified its integrity.
+
+1. Dismiss the initial warning.
+2. Open **System Settings → Privacy & Security**, scroll to Security, and click **Open Anyway** next to the app, if available.
+3. Review the prompt and confirm that you want to open the application. Authenticate if requested.
+
+See [Apple's instructions](https://support.apple.com/en-us/102445). Do not disable Gatekeeper or override malware or damaged-app warnings. Checksums and an ad-hoc signature do not verify publisher identity or guarantee safety.
+
+<details>
+<summary>Verify the download (recommended)</summary>
+
+Download the app ZIP, `source.zip` and `SHA256SUMS` from the same [release](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.11.0-beta.1). In the directory containing all three files, run:
+
+```sh
+shasum -a 256 -c SHA256SUMS
+```
+
+Both ZIP archives should report `OK`. If they do not, do not open the app. After extracting, you can also check the signature:
+
+```sh
+codesign --verify --strict --verbose=2 "Tiny PoE2 Smoother.app"
+```
+
+</details>
+
+### Windows and Linux
+
+Get the original project's [Windows and Linux releases](https://github.com/kengzzzz/tiny-poe2smoother/releases). See the [changelog](CHANGELOG.md).
+
+- **Windows:** run `poe2smoother-windows-x86_64.exe`. If SmartScreen warns about an unknown app, only proceed if you trust and have verified the download.
+- **Linux:** extract `poe2smoother-linux-x86_64.tar.gz` and run `./poe2smoother`. If needed, restore its executable permission with `chmod +x poe2smoother`.
+
+On Arch Linux, the upstream prebuilt [AUR package](https://aur.archlinux.org/packages/tiny-poe2smoother-bin) is also available:
+
+```sh
+paru -S tiny-poe2smoother-bin
+```
 
 ## Compatibility
 
 | Platform / client | Status |
 | --- | --- |
-| Apple Silicon (ARM64) | Native build and launch verified |
-| Native standalone macOS client (official DMG) | Tested with Apply and Restore; PoE 2 1.0.1 launch and Apply verified by the fork maintainer |
-| macOS 13+ (Ventura or later) | Deployment target only; compatibility across all macOS versions is unverified |
-| Intel Mac | Not validated |
-| Steam, Wine, CrossOver and Whisky installations | Experimental discovery; not validated end to end |
+| macOS Apple Silicon (ARM64) | Native app tested |
+| Official standalone macOS client (DMG) | Apply and Restore tested on a real installation; launch and Apply also confirmed on PoE 2 version 1.0.1 |
+| macOS 13+ (Ventura or later) | Deployment target; not every version has been tested |
+| Intel Mac | Not validated or distributed as a prebuilt macOS app |
+| macOS Steam, Wine, CrossOver, Whisky | Experimental discovery; not validated end to end |
+| Windows and Linux | Supported by upstream; regression checks for this port are pending |
 
-This port is based on upstream v0.11.0 and is currently experimental. One Apple Silicon user confirmed that the application launches, Apply and Restore work on the real native game installation, and FPS improved. The fork maintainer also confirmed that the existing app launches and applies patches successfully after updating PoE 2 to version 1.0.1. Performance gains vary with hardware, settings and game updates.
+Restore was not separately confirmed on game version 1.0.1. FPS gains vary with hardware, settings and game updates; no controlled benchmark was performed.
 
-> [!WARNING]
-> This is an unofficial tool. Section 7.2 of the [Path of Exile Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) restricts modifications to the game client or its data without prior written approval from Grinding Gear Games, outside permitted normal gameplay. Unauthorized use may put your account at risk. Use only with the publisher's authorization.
+## Use it
 
-## Download and install
+1. Close Path of Exile 2, its launcher and repair tools completely.
+2. Let the app detect the game folder, or use **Change** / **Browse…**. On native macOS the default data directory is `~/Library/Application Support/Path of Exile 2`. Select the directory containing `Content.ggpk` or `Bundles2/_.index.bin`.
+3. Choose a preset (Clarity, Balanced or Performance), or customize settings.
+4. Click **Apply**, confirm and wait for the operation to finish before reopening the game.
+5. To undo the patch, close the game and launcher again, then click **Restore** and confirm.
 
-### Prebuilt application (macOS ARM64)
+![tiny-poe2smoother interface (upstream demo)](assets/readme-demo.gif)
 
-Download the latest macOS prerelease from [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases).
+*Interface preview from the original project.*
 
-1. Download `tiny-poe2smoother-macos-arm64.zip` from the release's Assets section. The release also includes matching source and SHA-256 checksums.
-2. Optionally verify the downloaded application and source archives with `shasum -a 256 -c SHA256SUMS` from a directory containing all three files.
-3. Unzip the application archive and move **Tiny PoE2 Smoother.app** to Applications.
-4. Double-click the app in Finder. macOS may block the first launch because the app is ad-hoc signed and has not been notarized by Apple.
+## What it changes
 
-### First launch on macOS
+- **See clearly:** reduce fog, weather, screen filters and corpses, and brighten dark areas.
+- **Fewer effects:** reduce skill, monster and cosmetic effects.
+- **More FPS:** reduce shadows, particles and lighting extras.
+- **Map and camera:** adjust zoom, visibility, minimap colors and markers.
+- **Items and UI:** customize mod text, health bars and loading screens.
+- **Sound:** mute selected effect sounds.
 
-The package has no Developer ID signature or Apple notarization. If Gatekeeper blocks the app as coming from an unidentified developer, only proceed if you trust the download and have verified its integrity. Follow [Apple's instructions](https://support.apple.com/en-us/102445):
+The search box finds settings by name; hovering a setting explains it. Some settings affect gameplay visibility.
 
-1. Attempt to open Tiny PoE2 Smoother once, then dismiss the warning.
-2. Open **System Settings → Privacy & Security** and scroll to the Security section.
-3. Find the message about Tiny PoE2 Smoother and choose **Open Anyway**, if available.
-4. Review the prompt, confirm you want to open the app, and authenticate if requested.
+## Privacy, backups and troubleshooting
 
-This creates an exception for this application. Keep Gatekeeper enabled. If macOS reports malware or a damaged app, do not override that warning. Download a fresh copy or build from source. A valid ad-hoc signature and matching checksums do not establish publisher identity or guarantee safety.
+- No telemetry, analytics or auto-updater.
+- Rollback data is saved before game data is modified. It is not a full copy of the game.
+- Apply and Restore check for running game and repair processes. On macOS, the app refuses to modify data if it cannot find its own process in the system process table.
+- Restore before installing an update where possible; updates may invalidate stored rollback data.
 
-After the first launch, the app can be opened from Finder, Spotlight or the Dock without Rust, Cargo, Rosetta or a terminal.
+<details>
+<summary>If something goes wrong</summary>
 
-### Automated builds
+1. Close the game and launcher and try **Restore**.
+2. If Restore fails, verify the files in Steam, or use the official standalone client's PackCheck tool. On macOS, look for it in the game's app bundle under `Contents/MacOS` (if available); on Windows use `PackCheck.exe` in the game folder. Let the official launcher finish the repair, then close it.
+3. For macOS issues, report your OS version, Mac chip, client type, app version and exact error to the fork maintainer. Avoid including private information. For upstream issues, use the [original project's issue tracker](https://github.com/kengzzzz/tiny-poe2smoother/issues/new/choose).
 
-The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) is configured to run tests, build and package the app, and upload artifacts with 14-day retention. Hosted macOS runner capacity prevented the first three runs from starting compilation. The prerelease is a locally built package, independently of CI. Check the workflow for current status.
+The backup is saved under the platform's local application data directory:
 
-## Usage
+- macOS: `~/Library/Application Support/tiny-poe2smoother/poe2.bak`
+- Windows/Linux: `tiny-poe2smoother/poe2.bak` under local app data.
 
-1. Close Path of Exile 2, its launcher and PackCheck completely.
-2. Open **Tiny PoE2 Smoother.app**. For the native standalone client, the app looks in `~/Library/Application Support/Path of Exile 2`. If it cannot find the game, use **Browse…** (or **Change**, then **Browse…** for an existing selection). Select the game data directory containing `Content.ggpk` or `Bundles2/_.index.bin`.
-3. Choose Clarity, Balanced or Performance, or customize the individual settings.
-4. Click **Apply**, confirm the changes and wait for the operation to finish before reopening the game.
-5. To revert the modifications, close the game and launcher again, open the smoother and click **Restore**, then confirm the operation.
+Keep it intact.
 
-## Features
+</details>
 
-- **See clearly** — reduce fog, weather and screen filters.
-- **Fewer effects** — adjust skill, monster and cosmetic effects.
-- **More FPS** — reduce shadows, particles and lighting effects.
-- **Map and camera** — adjust map visibility and zoom.
-- **Items and UI** — customize mod colors, health bars and loading screens.
-- **Sound** — mute selected effect sounds.
+## Development and testing
 
-The search box finds settings, and hovering over a setting displays its description. Some settings can affect gameplay visibility.
+<details>
+<summary>Build macOS from source</summary>
 
-## Build from source
-
-Requires an Apple Silicon Mac, Xcode Command Line Tools (including Clang and Python 3), Git, [rustup](https://rustup.rs/) and Rust 1.99.1. Internet access is required to fetch dependencies on the first build.
-
-Install the command-line tools if they are missing:
+Requires Apple Silicon, Xcode Command Line Tools (Clang and Python 3), Git and [rustup](https://rustup.rs/). The pinned Rust toolchain and initial dependencies require internet access.
 
 ```sh
 xcode-select --install
-```
-
-Clone the macOS branch and build the app:
-
-```sh
 git clone --branch macos-arm64 https://github.com/vlmrv/tiny-poe2smoother.git
 cd tiny-poe2smoother
 rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
@@ -92,53 +134,40 @@ rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
 open "build/Tiny PoE2 Smoother.app"
 ```
 
-The script runs the locked Rust test suite, builds the native executable, packages the macOS application and verifies its ad-hoc signature. It does not patch game files.
+The script runs locked tests, builds the executable, packages the .app and verifies its ad-hoc signature. It does not modify game files. See the [macOS developer notes](macos/README.md) for codec validation, the read-only game check and maintenance.
 
-The standalone app is saved at `build/Tiny PoE2 Smoother.app`. You can copy it to Applications and launch it without the build tools. If Rust cannot be found after installation, open a new terminal or run `rustup which --toolchain 1.99.1 rustc` to check that the pinned toolchain is installed.
+</details>
 
-To verify the local app signature:
-
-```sh
-codesign --verify --strict --verbose=2 "build/Tiny PoE2 Smoother.app"
-```
-
-For a read-only check of the installed game's bundle index, with the game and launcher closed:
+<details>
+<summary>Build Windows or Linux from source</summary>
 
 ```sh
-./target/release/macos-check
+cargo build --release
 ```
 
-See [macOS developer notes](macos/README.md) for codec compatibility, build details and maintenance.
+Use `cargo run --release` to launch the app. The Rust version is pinned in [rust-toolchain.toml](rust-toolchain.toml). Linux requires the GTK3, XCB and Wayland development libraries. The upstream [Dockerfile](Dockerfile) supports Windows and Linux builds.
 
-## Backups and troubleshooting
+</details>
 
-The app has no telemetry or auto-updater. It saves rollback information before modifying data. Apply and Restore check for running game and repair processes. If the app cannot find its own process in the macOS process table, it refuses to modify game data.
+<details>
+<summary>macOS validation and CI status</summary>
 
-The backup is normally located at:
+- December 22, 2026: 582 local tests passed (430 library and 152 GUI), including synthetic Apply/Restore round trips.
+- The native client GGPK index parsed successfully (5,027,170 paths); cross-architecture codec checks matched across 3,683 sampled chunks.
+- The standalone application and ad-hoc signature were verified; real-client validation is summarized in Compatibility.
+- The [macOS workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) is configured to test and package ARM64 builds. The first three attempts did not acquire a runner. The published beta was built locally, not by CI. CI has not yet been confirmed successful.
+- The [original release workflow](.github/workflows/release.yml) for Windows/Linux remains unchanged.
 
-```text
-~/Library/Application Support/tiny-poe2smoother/poe2.bak
-```
+See the [macOS developer notes](macos/README.md) for exact validation scope and known limitations.
 
-The backup contains rollback information and, depending on the installation layout, original file data. It does not contain a complete copy of the game. Keep it intact. Restore before installing game updates when possible; client updates can invalidate the saved data.
+</details>
 
-If the game fails to launch or a patch fails:
+## Credits and licenses
 
-1. Close the game and launcher and try **Restore**.
-2. If Restore cannot recover files in a native standalone install, use the official client's PackCheck utility in the game's app bundle under `Contents/MacOS`, if available. Let the official launcher complete the repair, then close it. For Steam loose-bundle installations, use Steam's file verification instead.
-3. If the problem persists, include your macOS version, Mac chip, game client type and the exact error when reporting it to the fork maintainer. Avoid including private data.
+Original project by [kengzzzz](https://github.com/kengzzzz), under the [MIT license](LICENSE). This macOS port is an independent contribution.
 
-## Testing and development
+The GUI embeds [Inter](https://github.com/rsms/inter) and a [Noto Emoji](https://github.com/googlefonts/noto-emoji) icon under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
-- On 2026-12-22, all 582 local tests passed (430 library and 152 GUI tests), including synthetic Apply/Restore round trips. The standalone release app was packaged and its signature verified.
-- Read-only parsing of the native client's actual GGPK bundle index was verified (5,027,170 indexed paths at the time). Cross-architecture codec comparison matched across 3,683 sampled chunks.
-- Apply and Restore were both confirmed by a user on a real standalone macOS installation. The fork maintainer subsequently confirmed launch and Apply after the PoE 2 1.0.1 update. Restore on 1.0.1 was not separately reported.
-- [GitHub Actions](.github/workflows/macos.yml) is configured to test and package ARM64 builds. The badge above reflects the latest CI status. CI does not modify or test a live game installation.
+The executable statically links [Powzix's ooz](https://github.com/powzix/ooz), licensed under [GPL-3.0-or-later](vendor/ooz/COPYING); see the [codec attribution](vendor/ooz/ATTRIBUTION). The ARM64 port vendors [sse2neon](vendor/sse2neon/ATTRIBUTION) v1.8.0 under its [MIT license](vendor/sse2neon/LICENSE).
 
-## Upstream and credits
-
-This is an independent fork. For Windows and Linux releases, visit the [original project](https://github.com/kengzzzz/tiny-poe2smoother/releases). See the upstream [changelog](CHANGELOG.md).
-
-Original project by [kengzzzz](https://github.com/kengzzzz). The GUI uses [Inter](https://github.com/rsms/inter) and an icon from [Noto Emoji](https://github.com/googlefonts/noto-emoji) under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). Oodle-compatible compression and decompression comes from [Powzix's ooz](https://github.com/powzix/ooz) (GPL-3); see [codec attribution](vendor/ooz/ATTRIBUTION).
-
-The port also vendors [sse2neon](vendor/sse2neon/ATTRIBUTION) v1.8.0 to translate x86 SIMD intrinsics to ARM NEON, under its [MIT license](vendor/sse2neon/LICENSE). See the original project's [MIT license](LICENSE) and the applicable third-party licenses, including [the GPL-3.0-or-later ooz component](vendor/ooz/COPYING) statically linked into the executable. The combined binary is distributed under GPL-3.0-or-later, with original MIT and third-party license notices preserved. Corresponding project source and build scripts are provided with the release.
+The combined executable is distributed under GPL-3.0-or-later, with original MIT and other third-party notices preserved. Corresponding project source and build scripts are provided with the macOS release.
