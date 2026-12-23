@@ -5,11 +5,19 @@ on:
   pull_request:
     branches: [main, macos-arm64]
   workflow_dispatch:
+    inputs:
+      image:
+        description: Apple Silicon runner image
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.image == 'macos-15' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
