@@ -1,9 +1,9 @@
 name: macOS ARM64
 on:
   push:
-    branches: [macos-arm64]
+    branches: [main, macos-arm64]
   pull_request:
-    branches: [macos-arm64]
+    branches: [main, macos-arm64]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,8 +29,12 @@ jobs:
           ditto -c -k --keepParent "$app" macos-arm64.zip
           ditto -x -k macos-arm64.zip verify
           codesign --verify --strict "verify/$app"
+          for notice in Project-MIT.txt Fonts-OFL.txt ooz-GPL-3.0.txt ooz-ATTRIBUTION.txt sse2neon-MIT.txt sse2neon-ATTRIBUTION.txt; do
+            test -s "verify/$app/Contents/Resources/Licenses/$notice"
+          done
           git -C .. archive --format=zip --prefix=source/ HEAD > source.zip
           shasum -a 256 macos-arm64.zip source.zip > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:

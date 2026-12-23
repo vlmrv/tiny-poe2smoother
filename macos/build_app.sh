@@ -62,6 +62,16 @@ done
 if ! iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"; then
     /usr/bin/python3 macos/create_icns.py "$iconset" "$app/Contents/Resources/AppIcon.icns"
 fi
+# Preserve third-party and original project license notices in every app bundle.
+licenses="$app/Contents/Resources/Licenses"
+mkdir -p "$licenses"
+install -m 644 LICENSE "$licenses/Project-MIT.txt"
+install -m 644 assets/fonts/OFL.txt "$licenses/Fonts-OFL.txt"
+install -m 644 vendor/ooz/COPYING "$licenses/ooz-GPL-3.0.txt"
+install -m 644 vendor/ooz/ATTRIBUTION "$licenses/ooz-ATTRIBUTION.txt"
+install -m 644 vendor/sse2neon/LICENSE "$licenses/sse2neon-MIT.txt"
+install -m 644 vendor/sse2neon/ATTRIBUTION "$licenses/sse2neon-ATTRIBUTION.txt"
+
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 file "$app/Contents/MacOS/tiny-poe2smoother"

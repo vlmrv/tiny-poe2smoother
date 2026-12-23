@@ -1,6 +1,6 @@
 # macOS developer notes
 
-This unofficial port targets the native standalone client installed from the official DMG. The app searches `~/Library/Application Support/Path of Exile 2`. Steam and Wine discovery are experimental. Refer to the [main README](../README.md) for installation, compatibility, user instructions and account risks.
+This unofficial port targets the native standalone client installed from the official DMG. The app searches `~/Library/Application Support/Path of Exile 2`. Steam and Wine discovery are experimental. Refer to the [project README](../README.md) for installation, compatibility, user instructions and account risks.
 
 ## Build and verify
 
@@ -14,7 +14,7 @@ lipo -verify_arch arm64 "build/Tiny PoE2 Smoother.app/Contents/MacOS/tiny-poe2sm
 open "build/Tiny PoE2 Smoother.app"
 ```
 
-The script runs locked tests, compiles a native release executable, creates a standalone .app bundle and verifies an ad-hoc signature. It targets macOS 13.0; compatibility with every macOS version at or above that target is unverified. It does not require a game installation or patch any game files. The app is neither Developer ID-signed nor Apple-notarized.
+The script runs locked tests, compiles a native release executable, creates a standalone .app bundle and verifies an ad-hoc signature. It targets macOS 13.0; compatibility with every macOS version at or above that target is unverified. It does not require a game installation or patch any game files. The app is neither Developer ID-signed nor Apple-notarized. Newly built app bundles include original and third-party notices in `Contents/Resources/Licenses`. A ZIP distributed publicly must also be accompanied by the complete corresponding source under the applicable license terms. The published beta is separate from subsequent branch changes; do not silently replace its tag or assets.
 
 With the game, launcher and repair tool closed, check an installed game read-only:
 
@@ -50,8 +50,8 @@ This compares all chunks in the index and the selected sample bundles. It reads 
 
 ## CI and maintenance
 
-The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) uses a hosted `macos-15` ARM64 runner and runs tests on synthetic data. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. The first three attempts failed to acquire a hosted runner before compilation began. The locally built macOS prerelease is available through [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases); it is separate from CI artifacts. Check the workflow page for the latest status.
+The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) uses a hosted `macos-15` ARM64 runner and runs tests on synthetic data. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. The first three attempts failed to acquire a hosted runner before compilation began. The locally built macOS prerelease is available through [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases); it is separate from CI artifacts. Check the workflow page for the latest status. Pushes and pull requests targeting `main` or `macos-arm64` run this check; PRs do not upload release artifacts.
 
-Review upstream changes before merging them into `macos-arm64`. Before proposing upstream integration, verify that Windows and Linux builds remain functional and review the applicable third-party licensing requirements.
+Review upstream changes before merging them into `macos-arm64`. Before proposing upstream integration, manually run the existing [Release workflow](../.github/workflows/release.yml) on the feature branch (not a version tag) to build Windows and Linux and execute the Windows tests. This does not create a release from a branch. Linux tests should also be run in a Linux development environment with `cargo test --locked`. Review applicable third-party licensing requirements, including the combined executable's GPL-3.0-or-later obligations. No cross-platform regression results are claimed until these checks pass.
 
-The backup contains rollback data rather than a complete game archive. Game updates can invalidate it. See the [main README](../README.md#backups-and-troubleshooting) for recovery guidance and the [GGG Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) for restrictions on modifying game data.
+The backup contains rollback data rather than a complete game archive. Game updates can invalidate it. See the [main README](../README.md#privacy-backups-and-troubleshooting) for recovery guidance and the [GGG Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) for restrictions on modifying game data.
