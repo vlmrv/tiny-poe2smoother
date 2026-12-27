@@ -25,14 +25,15 @@ export MACOSX_DEPLOYMENT_TARGET=13.0
 unset CFLAGS CXXFLAGS CC CXX
 arch="$(uname -m)"
 case "$arch" in arm64|x86_64) ;; *) echo "Unsupported arch: $arch" >&2; exit 2;; esac
+target_dir="${CARGO_TARGET_DIR:-target}"
 cargo test --locked
 cargo build --locked --release --bin tiny-poe2smoother --bin macos-check
 if [[ "${1:-}" == "--check-game" ]]; then
-    target/release/macos-check
+    "$target_dir/release/macos-check"
 fi
 app="build/Tiny PoE2 Smoother.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-install -m 755 target/release/tiny-poe2smoother "$app/Contents/MacOS/tiny-poe2smoother"
+install -m 755 "$target_dir/release/tiny-poe2smoother" "$app/Contents/MacOS/tiny-poe2smoother"
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

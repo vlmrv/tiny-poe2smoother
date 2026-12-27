@@ -16,7 +16,7 @@ fn main() -> Result<()> {
     let packed = store.read_index_bytes()?;
     let bytes = decompress_bundle(&packed)?;
     let index = BundleIndex::parse(bytes)?;
-    ensure!(index.paths().len() > 0, "the game index is empty");
+    ensure!(!index.paths().is_empty(), "the game index is empty");
     println!("Parsed {} indexed paths", index.paths().len());
     let data = b"tiny-poe2smoother macOS codec check\n".repeat(4096);
     ensure!(

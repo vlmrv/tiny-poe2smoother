@@ -6,9 +6,9 @@ A desktop tool for Path of Exile 2 that reduces visual clutter and sound effects
 
 ### macOS — Apple Silicon (beta)
 
-**[Download Tiny PoE2 Smoother for macOS (ARM64)](https://github.com/vlmrv/tiny-poe2smoother/releases/download/macos-0.11.0-beta.1/tiny-poe2smoother-macos-arm64.zip)**
+**[Download Tiny PoE2 Smoother for macOS (ARM64)](https://github.com/vlmrv/tiny-poe2smoother/releases/download/macos-0.12.0-beta.1/tiny-poe2smoother-macos-arm64.zip)**
 
-[Release notes, source code and checksums](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.11.0-beta.1) · Based on v0.11.0
+[Release notes, source code and checksums](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.12.0-beta.1) · Based on v0.12.0
 
 This independent macOS preview is maintained in the [vlmrv fork](https://github.com/vlmrv/tiny-poe2smoother/tree/macos-arm64). Native Apple Silicon build; no Rosetta, Rust or terminal required to run the prebuilt app.
 
@@ -32,7 +32,7 @@ See [Apple's instructions](https://support.apple.com/en-us/102445). Do not disab
 <details>
 <summary>Verify the download (recommended)</summary>
 
-Download the app ZIP, `source.zip` and `SHA256SUMS` from the same [release](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.11.0-beta.1). In the directory containing all three files, run:
+Download the app ZIP, `source.zip` and `SHA256SUMS` from the same [release](https://github.com/vlmrv/tiny-poe2smoother/releases/tag/macos-0.12.0-beta.1). In the directory containing all three files, run:
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -64,13 +64,13 @@ paru -S tiny-poe2smoother-bin
 | Platform / client | Status |
 | --- | --- |
 | macOS Apple Silicon (ARM64) | Native app tested |
-| Official standalone macOS client (DMG) | Apply and Restore tested on a real installation; launch and Apply also confirmed on PoE 2 version 1.0.1 |
+| Official standalone macOS client (DMG) | 0.12.0 tested on Apple Silicon with PoE 2 version 1.0.1 |
 | macOS 13+ (Ventura or later) | Deployment target; not every version has been tested |
 | Intel Mac | Not validated or distributed as a prebuilt macOS app |
 | macOS Steam, Wine, CrossOver, Whisky | Experimental discovery; not validated end to end |
 | Windows and Linux | Supported by upstream; regression checks for this port are pending |
 
-Restore was not separately confirmed on game version 1.0.1. FPS gains vary with hardware, settings and game updates; no controlled benchmark was performed.
+FPS gains vary with hardware, settings and game updates; no controlled benchmark was performed.
 
 ## Use it
 
@@ -152,10 +152,11 @@ Use `cargo run --release` to launch the app. The Rust version is pinned in [rust
 <details>
 <summary>macOS validation and CI status</summary>
 
-- December 22, 2026: 582 local tests passed (430 library and 152 GUI), including synthetic Apply/Restore round trips.
-- The native client GGPK index parsed successfully (5,027,170 paths); cross-architecture codec checks matched across 3,683 sampled chunks.
+- December 27, 2026: 626 local tests passed (457 library and 169 GUI), including synthetic Apply/Restore round trips.
+- The native client GGPK index parsed successfully (5,045,455 paths); cross-architecture codec checks matched across 3,695 sampled chunks during port validation.
+- On an isolated copy of a standalone installation, 0.12.0 restored the 0.11.0 patch, applied 41,258 resource changes with the tested settings, and restored the clean state.
 - The standalone application and ad-hoc signature were verified; real-client validation is summarized in Compatibility.
-- The [macOS workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) is configured to test and package ARM64 builds. The first three attempts did not acquire a runner. The published beta was built locally, not by CI. CI has not yet been confirmed successful.
+- The [macOS workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) is configured to test and package ARM64 builds. The published beta was built locally, not by CI. CI has not yet been confirmed successful.
 - The [original release workflow](.github/workflows/release.yml) for Windows/Linux remains unchanged.
 
 See the [macOS developer notes](macos/README.md) for exact validation scope and known limitations.

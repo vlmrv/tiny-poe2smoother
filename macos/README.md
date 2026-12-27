@@ -1,57 +1,48 @@
-# macOS developer notes
+# macOS on Apple Silicon
 
-This unofficial port targets the native standalone client installed from the official DMG. The app searches `~/Library/Application Support/Path of Exile 2`. Steam and Wine discovery are experimental. Refer to the [project README](../README.md) for installation, compatibility, user instructions and account risks.
+The native standalone Path of Exile 2 client from the official DMG is the tested configuration. Steam and Wine discovery are experimental. This tool modifies local game data. Review the [game terms](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) before use.
 
-## Build and verify
+## Build and install
 
-Install Xcode Command Line Tools, Git and rustup. On Apple Silicon, run from the repository root:
+Install Xcode Command Line Tools, Git and rustup. From the repository root, run
 
 ```sh
 rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
 ./macos/build_app.sh
-codesign --verify --strict --verbose=2 "build/Tiny PoE2 Smoother.app"
-lipo -verify_arch arm64 "build/Tiny PoE2 Smoother.app/Contents/MacOS/tiny-poe2smoother"
-open "build/Tiny PoE2 Smoother.app"
 ```
 
-The script runs locked tests, compiles a native release executable, creates a standalone .app bundle and verifies an ad-hoc signature. It targets macOS 13.0; compatibility with every macOS version at or above that target is unverified. It does not require a game installation or patch any game files. The app is neither Developer ID-signed nor Apple-notarized. Newly built app bundles include original and third-party notices in `Contents/Resources/Licenses`. A ZIP distributed publicly must also be accompanied by the complete corresponding source under the applicable license terms. The published beta is separate from subsequent branch changes; do not silently replace its tag or assets.
+The script runs the tests, builds the app and checks its ad-hoc signature. It does not require the game. The deployment target is macOS 13.0. Earlier Apple Silicon systems have not been tested individually.
 
-With the game, launcher and repair tool closed, check an installed game read-only:
+Move `build/Tiny PoE2 Smoother.app` to **Applications** and open it. The app has no Developer ID signature or Apple notarization. If macOS blocks a trusted copy because it cannot verify the developer, dismiss the warning and go to **System Settings → Privacy & Security → Open Anyway**. Follow [Apple’s instructions](https://support.apple.com/en-us/102445). Do not override malware or damaged-app warnings.
 
-```sh
-./target/release/macos-check
-# Optional explicit game data directory:
-./target/release/macos-check "$HOME/Library/Application Support/Path of Exile 2"
-```
+Close the game and launcher. Confirm the selected folder contains `Content.ggpk` before using **Apply** or **Restore**. The default location is `~/Library/Application Support/Path of Exile 2`. See the [usage guide](../README.md#use-it) and [backup instructions](../README.md#privacy-and-backups).
 
-## Validation
+## Repair
 
-Local results from 2026-12-22:
+Try **Restore** first. If the native standalone installation still needs repair, close the game and launcher. In Finder, select **Show Package Contents** on the game app, open `Contents/MacOS` and run `PackCheck`. Let it finish before starting the official launcher. Allow the launcher to finish repairs, then close it before reopening the smoother.
 
-- 430 library tests and 152 GUI tests passed, including synthetic Apply/Restore round trips.
-- The native client's GGPK index parsed successfully with 5,027,170 indexed paths.
-- The ARM64 release executable, app bundle and ad-hoc signature were verified. The packaged ZIP was also extracted and signature-checked.
-- One Apple Silicon user confirmed app startup, successful Apply and Restore on a real standalone installation, and improved FPS. The fork maintainer subsequently confirmed that the same build launches and applies patches after the 1.0.1 game update. Restore on 1.0.1 was not separately reported. No controlled FPS benchmark was performed.
-- Windows, Linux, Intel Mac GUI and Wine/Steam installations have not been validated for this port.
+## Verification
 
-The local environment emitted nonfatal Rust debug-stripping warnings. The icon packaging step used its Python fallback when `iconutil` failed. The app was produced and signature verification succeeded.
+After building, run `./target/release/macos-check` with the game and launcher closed. Supply the game data directory as the first argument for a custom installation. If you set `CARGO_TARGET_DIR`, use that directory instead of `target`. This check reads and parses the index without applying a patch.
 
-## Codec maintenance
+The standalone client was tested manually on Apple Silicon. The maintainer confirmed that 0.12.0 works with game version 1.0.1. The upgrade and rollback cycle was also tested on an isolated copy of the existing installation. Intel Mac GUI, Steam and Wine remain unverified.
 
-Keep the macOS ARM64 C++ codec at `-O0`, with vectorization and strict aliasing disabled and `OOZ_LTO=none`. Apple Clang 21 at `-O2` produced divergent index bytes; the corrected ARM64 decoder matched x86_64 across all 3,683 chunks of the selected index and six sample bundles.
+### Codec checks
 
-After compiler or codec updates, on Apple Silicon with Rosetta, Xcode Command Line Tools and Python 3, close the game and launcher and run:
+Apple Clang 21 produced divergent index bytes with ARM64 ooz at `-O2`. Keep the ARM64 codec at `-O0` with vectorization, strict aliasing and LTO disabled. This workaround applies to the C++ codec. Rust still uses its release profile.
+
+`cargo test --locked decode_x86_mermaid_repeated_pattern` checks a fixed synthetic block generated on x86_64 against known output. It requires no game data. This small fixture does not reproduce every optimization issue seen in real bundles.
+
+After compiler or codec changes, install Rosetta and Python 3, close the game and launcher, and run
 
 ```sh
 ./macos/compare_codecs.sh --all-bundles
 ```
 
-This compares all chunks in the index and the selected sample bundles. It reads the archive without modifying it and checks its size and modification time. Use `--game-dir` for a non-default data directory. Rosetta is required for this cross-architecture verification only.
+Use `--game-dir PATH` for a custom installation. The script compares SHA-256 digests of the decoded index and up to six sample bundles across ARM64 and x86_64. It reads the archive without writing to it and checks its size and modification time. The sample does not cover the whole archive.
 
-## CI and maintenance
+## Packaging
 
-The [macOS ARM64 workflow](https://github.com/vlmrv/tiny-poe2smoother/actions/workflows/macos.yml) runs tests on synthetic data using a hosted `macos-26` ARM64 runner by default. To retry with a different image, open **Actions → macOS ARM64 → Run workflow**, select the `macos-arm64` branch, choose `macos-15`, and click **Run workflow**. Both images depend on GitHub’s available ARM64 capacity. It is configured to upload the app archive, matching source archive and SHA-256 checksums for 14 days on successful non-PR runs. The locally built macOS prerelease is available through [GitHub Releases](https://github.com/vlmrv/tiny-poe2smoother/releases); it is separate from CI artifacts. Check the workflow page for the latest status. Pushes and pull requests targeting `main` or `macos-arm64` run this check; PRs do not upload release artifacts.
+The [macOS workflow](../.github/workflows/macos.yml) tests the app on Apple Silicon. Manual runs can select macOS 26 or 15. Successful non-PR runs retain the app archive, source archive and checksums for 14 days. They do not publish a release.
 
-Review upstream changes before merging them into `macos-arm64`. Before proposing upstream integration, manually run the existing [Release workflow](../.github/workflows/release.yml) on the feature branch (not a version tag) to build Windows and Linux and execute the Windows tests. This does not create a release from a branch. Linux tests should also be run in a Linux development environment with `cargo test --locked`. Review applicable third-party licensing requirements, including the combined executable's GPL-3.0-or-later obligations. No cross-platform regression results are claimed until these checks pass.
-
-The backup contains rollback data rather than a complete game archive. Game updates can invalidate it. See the [main README](../README.md#privacy-backups-and-troubleshooting) for recovery guidance and the [GGG Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) for restrictions on modifying game data.
+When distributing a build, include the license notices in `Contents/Resources/Licenses` and make the corresponding source available. See [ooz](../vendor/ooz/ATTRIBUTION), [its license](../vendor/ooz/COPYING) and [sse2neon](../vendor/sse2neon/ATTRIBUTION).

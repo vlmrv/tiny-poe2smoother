@@ -32,7 +32,7 @@ fn build_ooz() {
         // OOZ_BUILD_DLL must carry a value: kraken.cpp guards main() with `#if !OOZ_BUILD_DLL`.
         .define("OOZ_BUILD_DLL", "1")
         .define("NDEBUG", None)
-        // Always optimize: dev and test decoding is far slower at OPT_LEVEL=0.
+        // Optimize by default, except for the ARM64 macOS workaround below.
         .opt_level(2)
         .debug(true)
         .include("vendor/ooz");
